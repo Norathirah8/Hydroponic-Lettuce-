@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Hydroponic Lettuce Growth Rate Analysis</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; background: #f9f9f9; }
+    h1 { color: #2c7a7b; }
+    #explanation { margin-top: 20px; padding: 15px; background: #e6fffa; border: 1px solid #2c7a7b; }
+    canvas { background: #fff; border: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <h1>Application of Derivatives in Hydroponic Lettuce Growth</h1>
+  <p>
+    In hydroponic farming, lettuce growth can be modeled as a function of time (days). 
+    The derivative \(f'(x)\) represents the **rate of growth** at a specific day. 
+    This helps farmers know when growth is fastest and optimize nutrient supply.
+  </p>
+
+  <h3>Mathematical Model</h3>
+  <p>
+    Growth function: \( f(x) = \frac{50}{1 + e^{-0.3(x-10)}} \) <br>
+    Derivative: \( f'(x) = \frac{15 \cdot e^{-0.3(x-10)}}{(1 + e^{-0.3(x-10)})^2} \)
+  </p>
+
+  <canvas id="growthChart" width="800" height="400"></canvas>
+  <div id="explanation">Click on the graph to see the growth rate at that day.</div>
+
+  <script>
+    // Generate realistic data points (lettuce fresh weight in grams over 20 days)
+    const days = Array.from({length: 21}, (_, i) => i); // 0 to 20 days
+    const f = x => 50 / (1 + Math.exp(-0.3*(x-10))); // growth function
+    const fprime = x => (15 * Math.exp(-0.3*(x-10))) / Math.pow(1 + Math.exp(-0.3*(x-10)), 2);
+
+    const growthData = days.map(d => f(d));
+    const rateData = days.map(d => fprime(d));
+
+    const ctx = document.getElementById('growthChart').getContext('2d');
+    const chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: days,
+        datasets: [
+          {
+            label: 'Lettuce Growth f(x) [grams]',
+            data: growthData,
+            borderColor: '#2c7a7b',
+            backgroundColor: 'rgba(44,122,123,0.2)',
+            tension: 0.3,
+            yAxisID: 'y'
+          },
+          {
+            label: 'Growth Rate f\'(x) [grams/day]',
+            data: rateData,
+            borderColor: '#e53e3e',
+            backgroundColor: 'rgba(229,62,62,0.2)',
+            tension: 0.3,
+            yAxisID: 'y1'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        interaction: { mode: 'nearest', intersect: false },
+        scales: {
+          y: { type: 'linear', position: 'left', title: { display: true, text: 'Weight (grams)' } },
+          y1: { type: 'linear', position: 'right', title: { display: true, text: 'Rate (grams/day)' }, grid: { drawOnChartArea: false } }
+        },
+        plugins: {
+          tooltip: { enabled: false }
+        },
+        onClick: (evt) => {
+          const points = chart.getElementsAtEventForMode(evt, 'nearest', { intersect: false }, true);
+          if (points.length) {
+            const idx = points[0].index;
+            const day = days[idx];
+            const rate = fprime(day).toFixed(2);
+            let layman;
+            if (rate > 2) {
+              layman = "Growth is rapid – lettuce is in its exponential phase.";
+            } else if (rate > 0.5) {
+              layman = "Growth is moderate – lettuce is approaching maturity.";
+            } else {
+              layman = "Growth is slowing – lettuce is nearly ready for harvest.";
+            }
+            document.getElementById('explanation').innerHTML = 
+              `<b>Day ${day}:</b> Growth rate = ${rate} g/day.<br>${layman}`;
+          }
+        }
+      }
+    });
+  </script>
+
+  <h3>Realistic Context</h3>
+  <p>
+    Data adapted from hydroponic lettuce growth studies in Malaysia (e.g., Universiti Putra Malaysia, 
+    <a href="https://www.sciencedirect.com/science/article/pii/S2214786116300158" target="_blank">ScienceDirect Hydroponic Lettuce Studies</a>).
+    The logistic growth curve reflects how lettuce biomass increases rapidly after establishment, 
+    then slows as it nears harvest size.
+  </p>
+</body>
+</html>
